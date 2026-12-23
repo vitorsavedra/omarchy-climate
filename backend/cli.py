@@ -18,8 +18,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from climate import __version__, providers, qr, store
 from climate.errors import ClimateError
 
-LOGIN_TIMEOUT = 300
 LOGIN_POLL = 3
+LANGUAGES = ("auto", "pt-BR", "en", "es")
 
 
 def default_country() -> str:
@@ -71,11 +71,11 @@ def cmd_login(args) -> None:
     text = qr.decode_image(provider.fetch_qr_image(login["image_url"]))
     print(qr.render(text), file=sys.stderr)
     print(f"Open {provider.TITLE} on your phone and scan this code.", file=sys.stderr)
-    deadline = time.monotonic() + LOGIN_TIMEOUT
+    deadline = time.monotonic() + store.LOGIN_TIMEOUT
     while time.monotonic() < deadline:
         time.sleep(LOGIN_POLL)
         account = provider.check_login(args.country, login["code"])
-        if account:
+        if account and time.monotonic() < deadline:
             store.put_account(account)
             print(f"Signed in as {account['label']}.", file=sys.stderr)
             emit({"account": {"id": account["id"], "label": account["label"], "provider": account["provider"]}})
@@ -95,7 +95,7 @@ def cmd_login_start(args) -> None:
     country = args.country.strip().upper()
     pending = {"provider": args.provider, "country": country, "code": login["code"], "started": int(time.time())}
     target = store.start_login(pending, qr.render(text, "SVG"))
-    emit({"provider": args.provider, "country": country, "qr": str(target), "expiresIn": LOGIN_TIMEOUT, "app": provider.TITLE})
+    emit({"provider": args.provider, "country": country, "qr": str(target), "expiresIn": store.LOGIN_TIMEOUT, "app": provider.TITLE})
 
 
 def cmd_login_check(args) -> None:
@@ -104,8 +104,8 @@ def cmd_login_check(args) -> None:
     if not pending or pending.get("provider") not in providers.PROVIDERS:
         emit({"status": "cancelled"})
         return
-    if time.time() - float(pending.get("started") or 0) > LOGIN_TIMEOUT:
-        store.cancel_login()
+    if store.login_expired(pending):
+        store.cancel_login(pending["code"])
         emit({"status": "expired"})
         return
     provider = providers.get(pending["provider"])
@@ -113,15 +113,16 @@ def cmd_login_check(args) -> None:
         account = provider.check_login(str(pending.get("country") or "US"), pending["code"])
     except ClimateError as err:
         if err.code == "qr_expired":
-            store.cancel_login()
+            store.cancel_login(pending["code"])
             emit({"status": "expired"})
             return
         raise
     if not account:
         emit({"status": "pending"})
         return
-    if not store.finish_login(pending["code"], account):
-        emit({"status": "cancelled"})
+    status = store.finish_login(pending["code"], account)
+    if status != "done":
+        emit({"status": status})
         return
     emit({"status": "done", "account": {"id": account["id"], "label": account["label"], "provider": account["provider"]}})
 
@@ -129,6 +130,11 @@ def cmd_login_check(args) -> None:
 def cmd_login_cancel(args) -> None:
     store.cancel_login()
     emit({"status": "cancelled"})
+
+
+def cmd_language(args) -> None:
+    store.save_language(args.language)
+    emit({"language": args.language})
 
 
 def cmd_accounts(args) -> None:
@@ -209,6 +215,10 @@ def parser() -> argparse.ArgumentParser:
     start.set_defaults(func=cmd_login_start)
     sub.add_parser("login-check", help="check whether the sign-in was approved (for the bar)").set_defaults(func=cmd_login_check)
     sub.add_parser("login-cancel", help="drop the sign-in waiting to be scanned").set_defaults(func=cmd_login_cancel)
+
+    language = sub.add_parser("language", help="save the card's language (for the bar)")
+    language.add_argument("language", choices=LANGUAGES)
+    language.set_defaults(func=cmd_language)
 
     sub.add_parser("accounts", help="list signed-in accounts").set_defaults(func=cmd_accounts)
     sub.add_parser("state", help="every air conditioner and its state, for the bar").set_defaults(func=cmd_state)

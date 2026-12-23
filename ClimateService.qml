@@ -27,6 +27,7 @@ Item {
   property string loginQr: ""
   property string loginApp: "TCL Home"
   property int loginQrVersion: 0
+  property int _checkVersion: 0
 
   readonly property bool signedIn: accountCount > 0
 
@@ -231,6 +232,7 @@ Item {
     repeat: true
     onTriggered: {
       if (root.loginPhase !== "waiting" || checkProc.running) return
+      root._checkVersion = root.loginQrVersion
       checkProc.command = root.engine.concat(["login-check"])
       checkProc.running = true
     }
@@ -238,7 +240,12 @@ Item {
 
   Timer {
     id: loginDeadline
-    onTriggered: { loginPoll.stop(); root.loginPhase = "expired" }
+    onTriggered: {
+      loginPoll.stop()
+      root.loginPhase = "expired"
+      cancelProc.command = root.engine.concat(["login-cancel"])
+      cancelProc.running = true
+    }
   }
 
   Process {
@@ -247,7 +254,13 @@ Item {
     stdout: StdioCollector { id: checkOut; waitForEnd: true }
     onExited: function(exitCode) {
       var data = root.parse(checkOut.text)
-      if (!data || root.loginPhase !== "waiting") return
+      if (!data || root._checkVersion !== root.loginQrVersion) return
+      if (data.status === "done" && root.loginPhase === "expired") {
+        root.endLogin()
+        root.refresh()
+        return
+      }
+      if (root.loginPhase !== "waiting") return
       if (data.status === "done") {
         root.endLogin()
         root.setError("", "")

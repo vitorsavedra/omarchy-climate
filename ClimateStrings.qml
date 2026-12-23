@@ -43,7 +43,22 @@ QtObject {
     var known = languages.some(function(l) { return l.code === code })
     if (!known) return
     choice = code
-    if (persist) settingsFile.setText(JSON.stringify({ language: code }, null, 2) + "\n")
+    if (persist) saveChoice()
+  }
+
+  function saveChoice() {
+    if (saveProc.running) { _saveAgain = true; return }
+    saveProc.command = ["python3", "-I", "-B", decodeURIComponent(directoryPath).replace(/\/[^\/]*$/, "") + "/backend/cli.py", "language", choice]
+    saveProc.running = true
+  }
+
+  property bool _saveAgain: false
+  property Process saveProc: Process {
+    running: false
+    onExited: {
+      if (root._saveAgain) { root._saveAgain = false; root.saveChoice() }
+      else settingsFile.reload()
+    }
   }
 
   function parseCatalog(raw) {
@@ -77,7 +92,6 @@ QtObject {
     path: root.persist ? root.settingsDir() + "/settings.json" : ""
     watchChanges: true
     printErrors: false
-    atomicWrites: true
     onFileChanged: reload()
     onLoaded: {
       try {
