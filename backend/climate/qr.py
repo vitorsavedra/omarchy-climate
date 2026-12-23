@@ -58,7 +58,6 @@ def decode_image(image: bytes) -> str:
     magick = _need("magick", "imagemagick")
     with tempfile.TemporaryDirectory(prefix="climate-qr-") as tmp:
         plain, masked = f"{tmp}/plain.png", f"{tmp}/masked.png"
-        # Re-encoded by ImageMagick, so only a plain PNG reaches zbar.
         if _run([magick, "png:-", "-strip", f"png:{plain}"], input=image).returncode != 0:
             raise ClimateError("The login QR code is not a valid image", code="qr")
         text = _zbar(plain)

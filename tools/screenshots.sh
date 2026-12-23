@@ -1,9 +1,4 @@
 #!/usr/bin/env bash
-# Draw the README's screenshots of the card, with sample devices, in the
-# current Omarchy theme: docs/images/<scene>-<lang>.png, plus preview.png.
-#
-#   tools/screenshots.sh            every scene in every language
-#   tools/screenshots.sh cool en    one of them
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"

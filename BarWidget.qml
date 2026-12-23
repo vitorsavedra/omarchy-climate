@@ -10,9 +10,6 @@ BarWidget {
   implicitWidth: button.implicitWidth
   implicitHeight: button.implicitHeight
 
-  // The shape the bar's summon/hide/toggle routing looks for. The card closes
-  // on its own when opened without a click (its outside-click grab finds no
-  // pointer), so a hotkey needs a keyboard panel; that is still to come.
   property bool popupOpen: false
   readonly property bool opened: popupOpen
   function open() { popupOpen = true }
@@ -29,13 +26,13 @@ BarWidget {
   readonly property var dstate: device && device.state ? device.state : null
 
   function glyph() {
-    if (!climate.signedIn || !dstate || !dstate.power) return "\u{F001B}" // air conditioner
+    if (!climate.signedIn || !dstate || !dstate.power) return "\u{F001B}"
     switch (dstate.mode) {
-      case "cool": return "\u{F0717}" // snowflake
-      case "heat": return "\u{F0238}" // fire
-      case "dry": return "\u{F058C}"  // water
-      case "fan": return "\u{F0210}"  // fan
-      default: return "\u{F006A}"     // autorenew
+      case "cool": return "\u{F0717}"
+      case "heat": return "\u{F0238}"
+      case "dry": return "\u{F058C}"
+      case "fan": return "\u{F0210}"
+      default: return "\u{F006A}"
     }
   }
 

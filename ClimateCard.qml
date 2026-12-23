@@ -4,9 +4,6 @@ import qs.Commons as Commons
 import qs.Ui
 import "Units.js" as Units
 
-// The card under the bar icon: sign-in when there is no account, otherwise
-// the chosen air conditioner's controls. Only controls the device reports are
-// shown.
 Column {
   id: root
   spacing: Style.space(10)
@@ -94,8 +91,6 @@ Column {
     }
   }
 
-  // Sign-in ----------------------------------------------------------------
-
   Column {
     visible: root.service.loaded && !root.service.signedIn
     width: root.width
@@ -180,8 +175,6 @@ Column {
     }
   }
 
-  // Devices ----------------------------------------------------------------
-
   Label {
     visible: root.service.signedIn && root.service.devices.length === 0 && root.service.loaded
     width: root.width
@@ -196,7 +189,6 @@ Column {
     onChanged: function(value) { root.service.selectedId = value }
   }
 
-  // Hero: room temperature and power.
   Item {
     visible: root.device !== null
     width: root.width
@@ -326,8 +318,6 @@ Column {
       }
     }
 
-    // Self-cleaning reads like the switches above, with what it does spelled
-    // out beneath, since it turns the unit off.
     Toggle {
       visible: root.controls.self_clean === "action"
       width: root.width
@@ -339,8 +329,6 @@ Column {
       onClicked: root.set("self_clean", checked ? "off" : "on")
     }
   }
-
-  // Settings ---------------------------------------------------------------
 
   Column {
     visible: root.showSettings || !root.service.signedIn
@@ -391,8 +379,6 @@ Column {
       text: root.strings.t("add.hint").arg(root.service.loginApp)
     }
   }
-
-  // Footer -----------------------------------------------------------------
 
   Label {
     visible: root.service.errorCode !== ""

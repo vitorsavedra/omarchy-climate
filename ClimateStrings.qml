@@ -3,18 +3,11 @@ import Quickshell
 import Quickshell.Io
 import qs.Commons as Commons
 
-// The plugin's strings, in Omarchy's language or in one picked in the card.
-//
-// Works like Commons.Translations (a missing string falls back to the base
-// language, then English, then the key), plus `choice`: "auto" follows
-// Omarchy, a language code overrides it. The choice is kept in
-// $XDG_STATE_HOME/omarchy-climate/settings.json.
 QtObject {
   id: root
 
   property var directory: ""
 
-  // Languages the card offers, with their own names.
   readonly property var languages: [
     { code: "auto", name: "" },
     { code: "pt-BR", name: "Português" },
@@ -23,7 +16,6 @@ QtObject {
   ]
 
   property string choice: "auto"
-  // Off for screenshots, which set `choice` themselves.
   property bool persist: true
   readonly property string language: choice !== "auto" && choice !== "" ? choice : Commons.I18n.language
   readonly property string baseLanguage: language.split("-")[0]

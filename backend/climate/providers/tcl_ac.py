@@ -16,13 +16,10 @@ from ..errors import ClimateError
 MODES = {0: "auto", 1: "cool", 2: "dry", 3: "fan", 4: "heat"}
 MODE_VALUES = {name: value for value, name in MODES.items()}
 
-# Fan levels as TCL Home offers them. Quiet and turbo are levels in the app,
-# sent as the lowest or highest speed with their switch on.
 FANS = ["auto", "quiet", "low", "mid_low", "medium", "mid_high", "high", "turbo"]
 FAN_SPEED = {"auto": 0, "quiet": 2, "low": 2, "mid_low": 3, "medium": 4, "mid_high": 5, "high": 6, "turbo": 6}
 SPEED_FAN = {0: "auto", 2: "low", 3: "mid_low", 4: "medium", 5: "mid_high", 6: "high"}
 
-# Louvre positions: swinging over a range, or held at one spot.
 VERTICAL = {
     "swing": 1, "swing_up": 2, "swing_down": 3,
     "top": 9, "upper": 10, "middle": 11, "lower": 12, "bottom": 13,
@@ -32,7 +29,6 @@ HORIZONTAL = {
     "left": 9, "center_left": 10, "center": 11, "center_right": 12, "right": 13,
 }
 
-# On/off switches, by shared name, and the property behind each.
 SWITCHES = {
     "eco": "ECO",
     "display": "screen",
@@ -43,7 +39,6 @@ SWITCHES = {
     "heat8": "eightAddHot",
 }
 
-# capabilities[] codes that unlock a control.
 CAP_HEAT8 = 21
 
 DEFAULT_MIN, DEFAULT_MAX = 16, 31
@@ -164,13 +159,10 @@ def translate(name: str, value: str, status: dict[str, Any]) -> dict[str, Any]:
         return {"powerSwitch": _bool(value)}
 
     if name == "unit":
-        # Only what the unit shows changes: TCL reports and takes Celsius.
         return {"temperatureType": 1 if _choice("unit", value.upper(), controls["unit"]) == "F" else 0}
 
     if name == "mode":
         mode = _choice("mode", value, controls["mode"])
-        # As the app does: leaving a mode clears turbo, ECO and 8 °C heat, and
-        # the fan starts on auto (dry runs on low).
         props: dict[str, Any] = {"workMode": MODE_VALUES[mode]}
         for prop in ("turbo", "ECO"):
             if prop in status:
@@ -223,7 +215,6 @@ def translate(name: str, value: str, status: dict[str, Any]) -> dict[str, Any]:
         return {"sleep": _bool(value)}
 
     if name == "self_clean":
-        # Self-cleaning runs with the unit off.
         on = _bool(value)
         return {"powerSwitch": 0, "selfClean": 1} if on else {"selfClean": 0}
 

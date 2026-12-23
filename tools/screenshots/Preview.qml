@@ -4,8 +4,6 @@ import qs.Commons as Commons
 import qs.Ui
 import "../.."
 
-// The card as the bar shows it, with sample devices instead of a cloud
-// account, for the README's screenshots. tools/screenshots.sh draws it.
 Item {
   id: root
 

@@ -15,8 +15,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from climate import __version__, providers, qr, store  # noqa: E402
-from climate.errors import ClimateError  # noqa: E402
+from climate import __version__, providers, qr, store
+from climate.errors import ClimateError
 
 LOGIN_TIMEOUT = 300
 LOGIN_POLL = 3

@@ -34,7 +34,6 @@ THOME_VERSION = "7.1.0"
 PLATFORM = "ios"
 DEVICE_NAME = "omarchy-climate"
 
-# Refresh the token this long before it expires.
 REFRESH_WINDOW_MS = 5 * 60 * 1000
 
 REGIONS = {
@@ -44,8 +43,6 @@ REGIONS = {
     "SG": ("https://sg.account.tcl.com", "https://sgp-iot-api-prod.tcljd.com"),
 }
 
-# Countries served from TCL's European region; Brazil and the US have their own,
-# and every other country outside mainland China is served from Singapore.
 EUROPE = set(
     "AD AL AT AX BA BE BG BY CH CU CY CZ DE DK EE ES FI FO FR GB GG GI GR HR HU "
     "IE IM IR IS IT JE KP LI LT LU LV MC MD ME MK MT NL NO PL PT RO RS RU SE SI "
@@ -54,7 +51,6 @@ EUROPE = set(
 
 ALLOWED_HOSTS = {urlsplit(url).hostname for pair in REGIONS.values() for url in pair}
 
-# Business codes that mean the token is no longer accepted.
 TOKEN_ERRORS = {401, "401", 10020, "10020", 10021, "10021"}
 
 
@@ -106,9 +102,6 @@ def _ok(response: dict[str, Any]) -> bool:
 def _message(response: dict[str, Any]) -> str:
     text = str(response.get("msg") or response.get("message") or "").strip()
     return text[:200]
-
-
-# Sign-in ------------------------------------------------------------------
 
 
 def start_login(country: str) -> dict[str, str]:
@@ -179,9 +172,6 @@ def check_login(country: str, code: str) -> dict[str, Any] | None:
     return None
 
 
-# Signed-in calls -----------------------------------------------------------
-
-
 class Client:
     """One signed-in TCL account. `changed` is set when its tokens rotate."""
 
@@ -192,7 +182,6 @@ class Client:
         self.timezone = local_timezone()
         self.changed = False
 
-    # Tokens
 
     def _refresh(self) -> None:
         refresh_token = self.account.get("refreshToken")
@@ -247,7 +236,6 @@ class Client:
             raise ProviderError(_message(response) or f"TCL refused the request (HTTP {status})")
         return response.get("data")
 
-    # API
 
     def devices_raw(self) -> list[dict[str, Any]]:
         data = self._call("GET", "/v1/tclplus/user/user_devices/openclaw")
@@ -292,7 +280,6 @@ class Client:
             {"msgId": secrets.token_hex(16), "params": [properties], "version": "1.0"},
         )
 
-    # Shared state ------------------------------------------------------------
 
     def climate_devices(self) -> list[dict[str, Any]]:
         """The account's air conditioners, each with its shared state."""

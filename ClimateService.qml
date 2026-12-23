@@ -1,10 +1,6 @@
 import QtQuick
 import Quickshell.Io
 
-// Talks to the engine (backend/cli.py) and keeps the state the bar shows.
-//
-// Every call passes its arguments as a list, never through a shell, and every
-// answer is parsed as JSON and checked before it is used.
 Item {
   id: root
   visible: false
@@ -12,8 +8,6 @@ Item {
   readonly property string pluginDir: decodeURIComponent(String(Qt.resolvedUrl(".")).replace(/^file:\/\//, "")).replace(/\/$/, "")
   readonly property var engine: ["python3", "-I", "-B", pluginDir + "/backend/cli.py"]
 
-  // How often the bar asks for fresh state. The cloud takes up to a minute to
-  // catch up anyway, so polling faster only adds requests.
   property int pollSeconds: 60
 
   property bool loaded: false
@@ -27,10 +21,8 @@ Item {
   property string selectedId: ""
   readonly property var selected: pick(devices, selectedId)
 
-  // Sign-in
-  property string loginPhase: "" // "", starting, waiting, expired
+  property string loginPhase: ""
   property string loginCode: ""
-  // Empty lets the engine take the country from the system locale.
   property string loginCountry: ""
   function countryArgs() { return loginCountry !== "" ? ["--country", loginCountry] : [] }
   property string loginQr: ""
@@ -61,8 +53,6 @@ Item {
     errorCode = String(code || "")
     errorMessage = String(message || "").slice(0, 200)
   }
-
-  // State ------------------------------------------------------------------
 
   property bool _refreshAgain: false
 
@@ -106,11 +96,6 @@ Item {
     onTriggered: root.refresh()
   }
 
-  // Settings ---------------------------------------------------------------
-
-  // Changes wait a moment before they are sent, so a few quick presses of +
-  // go out as one command. A newer change of the same setting replaces an
-  // older one still waiting.
   property var _pending: ({})
   property string _pendingDevice: ""
   property bool _sentWhileBusy: false
@@ -163,7 +148,6 @@ Item {
     onTriggered: root.flush()
   }
 
-  // The cloud reports a change a little after it is made; read it back then.
   Timer {
     id: settleTimer
     interval: 8000
@@ -186,8 +170,6 @@ Item {
       if (root._sentWhileBusy) { root._sentWhileBusy = false; root.flush() }
     }
   }
-
-  // Sign-in ----------------------------------------------------------------
 
   function startLogin() {
     if (loginProc.running) return
