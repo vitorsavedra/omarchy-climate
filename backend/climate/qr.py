@@ -22,7 +22,7 @@ MAX_SIDE = 4096
 def _need(tool: str, package: str) -> str:
     path = shutil.which(tool)
     if not path:
-        raise ClimateError(f"{tool} is missing; install it with: omarchy pkg add {package}", code="dependency")
+        raise ClimateError(f"{tool} is missing; install the {package} package", code="dependency")
     return path
 
 
@@ -71,9 +71,13 @@ def decode_image(image: bytes) -> str:
 
 
 def render(text: str, kind: str = "UTF8") -> str:
-    """Draw `text` as a QR code: UTF8 for a terminal, SVG for the bar."""
+    """Draw `text` as a QR code: UTF8 for a terminal, SVG for the bar.
+
+    The text holds the sign-in code, so it goes in on stdin, never in the
+    command line where other processes could list it.
+    """
     qrencode = _need("qrencode", "qrencode")
-    result = _run([qrencode, "-t", kind, "-m", "2", "-o", "-", "--", text])
+    result = _run([qrencode, "-t", kind, "-m", "2", "-o", "-"], input=text.encode())
     if result.returncode != 0:
         raise ClimateError("Could not draw the QR code", code="qr")
     return result.stdout.decode()

@@ -65,11 +65,6 @@ def client_for(account_id: str | None):
     return providers.get(account["provider"]).Client(account)
 
 
-def persist(client) -> None:
-    if client.changed:
-        store.put_account(client.account)
-
-
 def cmd_login(args) -> None:
     provider = providers.get(args.provider)
     login = provider.start_login(args.country)
@@ -89,40 +84,51 @@ def cmd_login(args) -> None:
 
 
 def cmd_login_start(args) -> None:
-    """Start a sign-in for the bar: the QR is drawn to a private SVG file."""
+    """Start a sign-in for the bar.
+
+    The sign-in code stays in Climate's private login.json and its QR code is
+    drawn to a private SVG; neither is printed or passed on a command line.
+    """
     provider = providers.get(args.provider)
     login = provider.start_login(args.country)
     text = qr.decode_image(provider.fetch_qr_image(login["image_url"]))
-    target = store.state_dir() / "login-qr.svg"
-    target.write_text(qr.render(text, "SVG"))
-    target.chmod(0o600)
-    emit(
-        {
-            "provider": args.provider,
-            "country": args.country.strip().upper(),
-            "code": login["code"],
-            "qr": str(target),
-            "expiresIn": LOGIN_TIMEOUT,
-            "app": provider.TITLE,
-        }
-    )
+    country = args.country.strip().upper()
+    pending = {"provider": args.provider, "country": country, "code": login["code"], "started": int(time.time())}
+    target = store.start_login(pending, qr.render(text, "SVG"))
+    emit({"provider": args.provider, "country": country, "qr": str(target), "expiresIn": LOGIN_TIMEOUT, "app": provider.TITLE})
 
 
 def cmd_login_check(args) -> None:
-    provider = providers.get(args.provider)
+    """Check the waiting sign-in: pending, expired, cancelled or done."""
+    pending = store.pending_login()
+    if not pending or pending.get("provider") not in providers.PROVIDERS:
+        emit({"status": "cancelled"})
+        return
+    if time.time() - float(pending.get("started") or 0) > LOGIN_TIMEOUT:
+        store.cancel_login()
+        emit({"status": "expired"})
+        return
+    provider = providers.get(pending["provider"])
     try:
-        account = provider.check_login(args.country, args.code)
+        account = provider.check_login(str(pending.get("country") or "US"), pending["code"])
     except ClimateError as err:
         if err.code == "qr_expired":
+            store.cancel_login()
             emit({"status": "expired"})
             return
         raise
     if not account:
         emit({"status": "pending"})
         return
-    store.put_account(account)
-    (store.state_dir() / "login-qr.svg").unlink(missing_ok=True)
+    if not store.finish_login(pending["code"], account):
+        emit({"status": "cancelled"})
+        return
     emit({"status": "done", "account": {"id": account["id"], "label": account["label"], "provider": account["provider"]}})
+
+
+def cmd_login_cancel(args) -> None:
+    store.cancel_login()
+    emit({"status": "cancelled"})
 
 
 def cmd_accounts(args) -> None:
@@ -144,26 +150,17 @@ def cmd_logout(args) -> None:
 
 def cmd_devices(args) -> None:
     client = client_for(args.account)
-    try:
-        emit({"devices": client.devices_raw() if args.raw else client.devices()})
-    finally:
-        persist(client)
+    emit({"devices": client.devices_raw() if args.raw else client.devices()})
 
 
 def cmd_status(args) -> None:
     client = client_for(args.account)
-    try:
-        emit({"status": client.status(args.device)})
-    finally:
-        persist(client)
+    emit({"status": client.status(args.device)})
 
 
 def cmd_model(args) -> None:
     client = client_for(args.account)
-    try:
-        emit({"model": client.model(args.product_key)})
-    finally:
-        persist(client)
+    emit({"model": client.model(args.product_key)})
 
 
 def cmd_state(args) -> None:
@@ -177,8 +174,6 @@ def cmd_state(args) -> None:
                 devices.append({**device, "account": account["id"], "provider": account["provider"]})
         except ClimateError as err:
             problems.append({"account": account["id"], "code": err.code, "message": str(err)})
-        finally:
-            persist(client)
     emit({"accounts": len(accounts), "devices": devices, "problems": problems, "time": int(time.time())})
 
 
@@ -195,10 +190,7 @@ def parse_settings(pairs: list[str]) -> list[tuple[str, str]]:
 def cmd_set(args) -> None:
     settings = parse_settings(args.settings)
     client = client_for(args.account)
-    try:
-        emit({"device": args.device, "state": client.apply(args.device, settings)})
-    finally:
-        persist(client)
+    emit({"device": args.device, "state": client.apply(args.device, settings)})
 
 
 def parser() -> argparse.ArgumentParser:
@@ -211,16 +203,12 @@ def parser() -> argparse.ArgumentParser:
     login.add_argument("--country", default=None, help="the account's country, e.g. BR (default: from the system locale)")
     login.set_defaults(func=cmd_login)
 
-    for name, func, help_text in (
-        ("login-start", cmd_login_start, "start a sign-in and draw its QR code to a file (for the bar)"),
-        ("login-check", cmd_login_check, "check whether a sign-in was approved (for the bar)"),
-    ):
-        cmd = sub.add_parser(name, help=help_text)
-        cmd.add_argument("--provider", default=providers.DEFAULT, choices=sorted(providers.PROVIDERS))
-        cmd.add_argument("--country", default=None)
-        if name == "login-check":
-            cmd.add_argument("--code", required=True)
-        cmd.set_defaults(func=func)
+    start = sub.add_parser("login-start", help="start a sign-in and draw its QR code to a file (for the bar)")
+    start.add_argument("--provider", default=providers.DEFAULT, choices=sorted(providers.PROVIDERS))
+    start.add_argument("--country", default=None)
+    start.set_defaults(func=cmd_login_start)
+    sub.add_parser("login-check", help="check whether the sign-in was approved (for the bar)").set_defaults(func=cmd_login_check)
+    sub.add_parser("login-cancel", help="drop the sign-in waiting to be scanned").set_defaults(func=cmd_login_cancel)
 
     sub.add_parser("accounts", help="list signed-in accounts").set_defaults(func=cmd_accounts)
     sub.add_parser("state", help="every air conditioner and its state, for the bar").set_defaults(func=cmd_state)

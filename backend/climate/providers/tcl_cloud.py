@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import quote, urlencode, urljoin, urlsplit
 
-from .. import http
+from .. import http, store
 from . import tcl_ac
 from ..errors import AuthError, ProviderError
 
@@ -173,7 +173,7 @@ def check_login(country: str, code: str) -> dict[str, Any] | None:
 
 
 class Client:
-    """One signed-in TCL account. `changed` is set when its tokens rotate."""
+    """One signed-in TCL account. Renewed tokens are saved as they arrive."""
 
     def __init__(self, account: dict[str, Any]) -> None:
         self.account = account
@@ -184,8 +184,13 @@ class Client:
 
 
     def _refresh(self) -> None:
-        refresh_token = self.account.get("refreshToken")
-        username = str(jwt_claims(self.account.get("accessToken", "")).get("username") or "")
+        """Renew the tokens; another process may have done it already."""
+        self.account = store.refresh_account(self.account, self._renew)
+        self.changed = True
+
+    def _renew(self, account: dict[str, Any]) -> dict[str, Any]:
+        refresh_token = account.get("refreshToken")
+        username = str(jwt_claims(account.get("accessToken", "")).get("username") or "")
         if not refresh_token or not username:
             raise AuthError("Sign in to TCL Home again")
         _, response = http.request_json(
@@ -197,12 +202,10 @@ class Client:
         token = response.get("token") or response.get("accessToken")
         if (response.get("status") not in (1, "1") and not _ok(response)) or not token:
             raise AuthError("Sign in to TCL Home again")
-        self.account["accessToken"] = str(token)
-        self.account["refreshToken"] = str(
-            response.get("refreshtoken") or response.get("refreshToken") or refresh_token
-        )
-        self.account["tokenExpires"] = _token_expiry_ms(self.account["accessToken"])
-        self.changed = True
+        account["accessToken"] = str(token)
+        account["refreshToken"] = str(response.get("refreshtoken") or response.get("refreshToken") or refresh_token)
+        account["tokenExpires"] = _token_expiry_ms(account["accessToken"])
+        return account
 
     def _headers(self) -> dict[str, str]:
         token = self.account["accessToken"]

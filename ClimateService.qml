@@ -22,7 +22,6 @@ Item {
   readonly property var selected: pick(devices, selectedId)
 
   property string loginPhase: ""
-  property string loginCode: ""
   property string loginCountry: ""
   function countryArgs() { return loginCountry !== "" ? ["--country", loginCountry] : [] }
   property string loginQr: ""
@@ -55,9 +54,12 @@ Item {
   }
 
   property bool _refreshAgain: false
+  property int _generation: 0
+  property int _stateGeneration: 0
 
   function refresh() {
     if (stateProc.running) { _refreshAgain = true; return }
+    _stateGeneration = _generation
     stateProc.command = engine.concat(["state"])
     stateProc.running = true
   }
@@ -80,7 +82,8 @@ Item {
     stdout: StdioCollector { id: stateOut; waitForEnd: true }
     onExited: function(exitCode) {
       var data = root.parse(stateOut.text)
-      if (exitCode === 0) root.applyState(data)
+      if (root._stateGeneration !== root._generation) root._refreshAgain = true
+      else if (exitCode === 0) root.applyState(data)
       else if (data && data.error) root.setError(data.error.code, data.error.message)
       else root.setError("provider", "The engine failed")
       root.loaded = true
@@ -174,17 +177,26 @@ Item {
   function startLogin() {
     if (loginProc.running) return
     loginPhase = "starting"
-    loginCode = ""
     loginProc.command = engine.concat(["login-start"]).concat(countryArgs())
     loginProc.running = true
   }
 
-  function cancelLogin() {
+  function endLogin() {
     loginPhase = ""
-    loginCode = ""
     loginPoll.stop()
     loginDeadline.stop()
   }
+
+  function cancelLogin() {
+    var waiting = loginPhase !== ""
+    endLogin()
+    if (waiting) {
+      cancelProc.command = engine.concat(["login-cancel"])
+      cancelProc.running = true
+    }
+  }
+
+  Process { id: cancelProc; running: false }
 
   Process {
     id: loginProc
@@ -192,12 +204,16 @@ Item {
     stdout: StdioCollector { id: loginOut; waitForEnd: true }
     onExited: function(exitCode) {
       var data = root.parse(loginOut.text)
-      if (exitCode !== 0 || !data || typeof data.code !== "string" || data.code === "") {
+      if (root.loginPhase !== "starting") {
+        cancelProc.command = root.engine.concat(["login-cancel"])
+        cancelProc.running = true
+        return
+      }
+      if (exitCode !== 0 || !data || typeof data.qr !== "string" || data.qr === "") {
         root.loginPhase = ""
         root.setError(data && data.error ? data.error.code : "provider", data && data.error ? data.error.message : "")
         return
       }
-      root.loginCode = data.code
       if (typeof data.country === "string" && /^[A-Z]{2}$/.test(data.country)) root.loginCountry = data.country
       root.loginQr = String(data.qr || "")
       root.loginApp = String(data.app || "TCL Home").slice(0, 40)
@@ -215,7 +231,7 @@ Item {
     repeat: true
     onTriggered: {
       if (root.loginPhase !== "waiting" || checkProc.running) return
-      checkProc.command = root.engine.concat(["login-check", "--code", root.loginCode]).concat(root.countryArgs())
+      checkProc.command = root.engine.concat(["login-check"])
       checkProc.running = true
     }
   }
@@ -233,9 +249,11 @@ Item {
       var data = root.parse(checkOut.text)
       if (!data || root.loginPhase !== "waiting") return
       if (data.status === "done") {
-        root.cancelLogin()
+        root.endLogin()
         root.setError("", "")
         root.refresh()
+      } else if (data.status === "cancelled") {
+        root.endLogin()
       } else if (data.status === "expired") {
         loginPoll.stop()
         loginDeadline.stop()
@@ -247,6 +265,7 @@ Item {
   function signOut() {
     if (devices.length === 0 && accountCount === 0) return
     var account = selected ? selected.account : ""
+    _generation++
     logoutProc.command = account ? engine.concat(["logout", "--account", account]) : engine.concat(["logout"])
     logoutProc.running = true
   }
@@ -254,6 +273,6 @@ Item {
   Process {
     id: logoutProc
     running: false
-    onExited: { root.devices = []; root.accountCount = 0; root.refresh() }
+    onExited: { root._generation++; root.devices = []; root.accountCount = 0; root.refresh() }
   }
 }
