@@ -322,13 +322,28 @@ Column {
       }
     }
 
-    Button {
+    Row {
       visible: root.controls.self_clean === "action"
-      text: root.dstate && root.dstate.self_clean ? root.t("selfclean.running") : root.t("selfclean")
-      iconText: "\u{F00E2}"
-      tooltipText: root.t("selfclean.hint")
-      bordered: true
-      onClicked: root.set("self_clean", root.dstate && root.dstate.self_clean ? "off" : "on")
+      width: root.width
+      spacing: Style.space(10)
+      Button {
+        id: selfClean
+        text: root.dstate && root.dstate.self_clean ? root.t("selfclean.running") : root.t("selfclean")
+        iconText: "\u{F00E2}"
+        bordered: true
+        onClicked: root.set("self_clean", root.dstate && root.dstate.self_clean ? "off" : "on")
+      }
+      // A hint long enough to need wrapping sits beside the button: the
+      // shell's tooltips stay on one line and would run past the card.
+      Label {
+        width: parent.width - selfClean.width - parent.spacing
+        anchors.verticalCenter: parent.verticalCenter
+        wrapMode: Text.WordWrap
+        elide: Text.ElideNone
+        opacity: 0.6
+        font.pixelSize: Style.font.caption
+        text: root.t("selfclean.hint")
+      }
     }
   }
 
