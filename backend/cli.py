@@ -64,6 +64,43 @@ def cmd_login(args) -> None:
     raise ClimateError("The QR code was not scanned in time", code="qr_expired")
 
 
+def cmd_login_start(args) -> None:
+    """Start a sign-in for the bar: the QR is drawn to a private SVG file."""
+    provider = providers.get(args.provider)
+    login = provider.start_login(args.country)
+    text = qr.decode_image(provider.fetch_qr_image(login["image_url"]))
+    target = store.state_dir() / "login-qr.svg"
+    target.write_text(qr.render(text, "SVG"))
+    target.chmod(0o600)
+    emit(
+        {
+            "provider": args.provider,
+            "country": args.country.strip().upper(),
+            "code": login["code"],
+            "qr": str(target),
+            "expiresIn": LOGIN_TIMEOUT,
+            "app": provider.TITLE,
+        }
+    )
+
+
+def cmd_login_check(args) -> None:
+    provider = providers.get(args.provider)
+    try:
+        account = provider.check_login(args.country, args.code)
+    except ClimateError as err:
+        if err.code == "qr_expired":
+            emit({"status": "expired"})
+            return
+        raise
+    if not account:
+        emit({"status": "pending"})
+        return
+    store.put_account(account)
+    (store.state_dir() / "login-qr.svg").unlink(missing_ok=True)
+    emit({"status": "done", "account": {"id": account["id"], "label": account["label"], "provider": account["provider"]}})
+
+
 def cmd_accounts(args) -> None:
     emit(
         {
@@ -149,6 +186,17 @@ def parser() -> argparse.ArgumentParser:
     login.add_argument("--provider", default=providers.DEFAULT, choices=sorted(providers.PROVIDERS))
     login.add_argument("--country", default="BR", help="the account's country, e.g. BR (default)")
     login.set_defaults(func=cmd_login)
+
+    for name, func, help_text in (
+        ("login-start", cmd_login_start, "start a sign-in and draw its QR code to a file (for the bar)"),
+        ("login-check", cmd_login_check, "check whether a sign-in was approved (for the bar)"),
+    ):
+        cmd = sub.add_parser(name, help=help_text)
+        cmd.add_argument("--provider", default=providers.DEFAULT, choices=sorted(providers.PROVIDERS))
+        cmd.add_argument("--country", default="BR")
+        if name == "login-check":
+            cmd.add_argument("--code", required=True)
+        cmd.set_defaults(func=func)
 
     sub.add_parser("accounts", help="list signed-in accounts").set_defaults(func=cmd_accounts)
     sub.add_parser("state", help="every air conditioner and its state, for the bar").set_defaults(func=cmd_state)

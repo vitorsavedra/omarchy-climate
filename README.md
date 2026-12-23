@@ -2,8 +2,25 @@
 
 Control your air conditioners from the [Omarchy](https://omarchy.org) bar.
 
-> Work in progress. The engine can sign in to TCL Home and list devices; the
-> bar widget comes next.
+> Work in progress.
+
+## Using it
+
+The bar shows the room temperature of your air conditioner that is on (or the
+first one), with an icon for its mode. Click it for the card:
+
+- power, target temperature, mode, fan speed, airflow direction
+- ECO, sleep, display, beep, ionizer, anti-mildew, soft breeze, 8 °C heat and
+  self-clean, on models that have them
+- one tab per air conditioner when you have several
+
+Scroll over the icon to change the target temperature of a unit that is on;
+middle-click to refresh. `omarchy-shell shell toggle io.github.vitorsavedra.climate`
+opens and closes the card, for binding to a key.
+
+The plugin asks TCL's cloud for the state of your units every 60 seconds while
+it is on the bar (set `"pollSeconds"` on the widget in `shell.json` to change
+it), and once more a few seconds after each change.
 
 ## Supported devices
 
