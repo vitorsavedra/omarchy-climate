@@ -77,5 +77,6 @@
   "selfclean.running": "Limpiando…",
   "language": "Idioma",
   "language.auto": "Automático",
-  "unit": "Unidad"
+  "unit": "Unidad",
+  "settings": "Ajustes"
 }

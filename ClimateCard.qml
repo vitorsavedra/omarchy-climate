@@ -326,6 +326,30 @@ Column {
       }
     }
 
+    // Self-cleaning reads like the switches above, with what it does spelled
+    // out beneath, since it turns the unit off.
+    Toggle {
+      visible: root.controls.self_clean === "action"
+      width: root.width
+      label: root.dstate && root.dstate.self_clean ? root.t("selfclean.running") : root.t("selfclean")
+      description: root.t("selfclean.hint")
+      titleSize: Style.font.bodySmall
+      checked: root.dstate ? root.dstate.self_clean === true : false
+      foreground: root.fg
+      onClicked: root.set("self_clean", checked ? "off" : "on")
+    }
+  }
+
+  // Settings ---------------------------------------------------------------
+
+  Column {
+    visible: root.showSettings || !root.service.signedIn
+    width: root.width
+    spacing: Style.space(8)
+
+    PanelSeparator { width: root.width; foreground: root.fg }
+    PanelSectionHeader { text: root.t("settings"); foreground: root.fg }
+
     Item {
       visible: !!root.controls.unit
       width: root.width
@@ -345,28 +369,26 @@ Column {
       }
     }
 
-    Row {
-      visible: root.controls.self_clean === "action"
+    Label {
+      text: root.t("language")
+      opacity: 0.75
+    }
+    ButtonGroup {
+      options: root.strings.languages.map(function(l) {
+        return { value: l.code, label: l.code === "auto" ? root.t("language.auto") : l.name }
+      })
+      value: root.strings.choice
+      onChanged: function(value) { root.strings.setChoice(value) }
+    }
+
+    Label {
+      visible: root.service.signedIn
       width: root.width
-      spacing: Style.space(10)
-      Button {
-        id: selfClean
-        text: root.dstate && root.dstate.self_clean ? root.t("selfclean.running") : root.t("selfclean")
-        iconText: "\u{F00E2}"
-        bordered: true
-        onClicked: root.set("self_clean", root.dstate && root.dstate.self_clean ? "off" : "on")
-      }
-      // A hint long enough to need wrapping sits beside the button: the
-      // shell's tooltips stay on one line and would run past the card.
-      Label {
-        width: parent.width - selfClean.width - parent.spacing
-        anchors.verticalCenter: parent.verticalCenter
-        wrapMode: Text.WordWrap
-        elide: Text.ElideNone
-        opacity: 0.6
-        font.pixelSize: Style.font.caption
-        text: root.t("selfclean.hint")
-      }
+      wrapMode: Text.WordWrap
+      elide: Text.ElideNone
+      opacity: 0.5
+      font.pixelSize: Style.font.caption
+      text: root.strings.t("add.hint").arg(root.service.loginApp)
     }
   }
 
@@ -383,6 +405,8 @@ Column {
       return root.strings.t("error.generic").arg(root.service.errorMessage)
     }
   }
+
+  PanelSeparator { width: root.width; foreground: root.fg; visible: root.service.signedIn && !root.showSettings }
 
   Item {
     visible: root.service.signedIn
@@ -408,8 +432,8 @@ Column {
       anchors.right: parent.right
       spacing: Style.space(4)
       PanelActionButton {
-        iconText: "\u{F05CA}"
-        tooltipText: root.t("language")
+        iconText: "\u{F0493}"
+        tooltipText: root.t("settings")
         foreground: root.fg
         onClicked: root.showSettings = !root.showSettings
       }
@@ -426,29 +450,5 @@ Column {
         onClicked: root.service.signOut()
       }
     }
-  }
-
-  Column {
-    visible: root.showSettings || !root.service.signedIn
-    width: root.width
-    spacing: Style.space(6)
-    PanelSeparator { width: root.width; foreground: root.fg }
-    PanelSectionHeader { text: root.t("language"); foreground: root.fg }
-    ButtonGroup {
-      options: root.strings.languages.map(function(l) {
-        return { value: l.code, label: l.code === "auto" ? root.t("language.auto") : l.name }
-      })
-      value: root.strings.choice
-      onChanged: function(value) { root.strings.setChoice(value) }
-    }
-  }
-
-  Label {
-    visible: root.service.signedIn
-    width: root.width
-    wrapMode: Text.WordWrap
-    opacity: 0.5
-    font.pixelSize: Style.font.caption
-    text: root.strings.t("add.hint").arg(root.service.loginApp)
   }
 }
