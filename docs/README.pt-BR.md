@@ -1,274 +1,204 @@
-<div align="center">
-
 # Climate
 
-**Controle seus ar-condicionados pela barra do [Omarchy](https://omarchy.org).**
+**Seus ar-condicionados a um clique, na barra do [Omarchy](https://omarchy.org).**
+Ligar, temperatura, modo, ventilação, direção do ar e todas as funções do aparelho, sem pegar o celular.
 
-Ligar, temperatura, modo, ventilação, direção do ar e todas as funções do seu aparelho, a um clique.
-
-[![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue.svg)](../LICENSE)
-![Plugin do shell do Omarchy](https://img.shields.io/badge/Omarchy-plugin%20do%20shell-1e66f5)
-![Biblioteca padrão do Python](https://img.shields.io/badge/python-s%C3%B3%20stdlib-3776ab)
-![Idiomas](https://img.shields.io/badge/i18n-en%20%C2%B7%20pt--BR%20%C2%B7%20es-8839ef)
+![Omarchy](https://img.shields.io/badge/Omarchy-plugin_do_shell-1e66f5)
+![QML](https://img.shields.io/badge/Qt_Quick-QML-41CD52?logo=qt&logoColor=white)
+![Python](https://img.shields.io/badge/python-s%C3%B3_stdlib-3776AB?logo=python&logoColor=white)
+![Idiomas](https://img.shields.io/badge/idiomas-en--US_%7C_pt--BR_%7C_es-8839ef)
+[![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue)](../LICENSE)
 
 [English](../README.md) · **Português (Brasil)** · [Español](README.es.md)
 
-</div>
+<p align="center">
+  <img src="images/cool-pt-BR.png" width="400" alt="O card do Climate abaixo da barra: o aparelho do escritório resfriando um ambiente de 26° para 23°, com controles de modo, ventilação, direção do ar e funções">
+</p>
 
----
+## Sobre
 
-## Sumário
+O Climate coloca seus ar-condicionados na barra do Omarchy. A barra mostra a
+temperatura do ambiente e o que o aparelho está fazendo, e um clique abre um card
+com todos os controles que o aparelho oferece, no mesmo estilo do resto do shell
+do Omarchy e nas cores do seu tema.
 
-- [Recursos](#recursos)
-- [Aparelhos compatíveis](#aparelhos-compatíveis)
-- [Requisitos](#requisitos)
-- [Instalação](#instalação)
-- [Primeiros passos](#primeiros-passos)
-- [Usando o widget](#usando-o-widget)
-- [Ajustes](#ajustes)
-- [Linha de comando](#linha-de-comando)
-- [Privacidade e segurança](#privacidade-e-segurança)
-- [Como funciona](#como-funciona)
-- [Solução de problemas](#solução-de-problemas)
-- [Remoção](#remoção)
-- [Como contribuir](#como-contribuir)
-- [Créditos](#créditos)
-- [Licença](#licença)
+O login na nuvem do fabricante é feito por um QR code que você escaneia no app
+do fabricante, então o Climate nunca vê a sua senha. Cada marca é um pequeno
+provedor por trás de um conjunto único de controles, e o card funciona igual
+para todas.
 
-## Recursos
+## Capturas de tela
 
-- **Tudo à vista na barra**: a temperatura do ambiente e um ícone com o modo
-  atual (frio, quente, desumidificar, ventilar, auto) do aparelho que está
-  ligado.
-- **Controle completo num card**: ligar e desligar, temperatura desejada, modo,
-  velocidade da ventilação (incluindo silencioso e turbo), direção do ar
-  vertical e horizontal, e funções como ECO, sono, display, bipe, ionizador,
-  antimofo, brisa suave, aquecer a 8 °C e autolimpeza.
-- **Só o que o seu aparelho tem**: cada controle aparece apenas quando o
-  aparelho informa que o suporta.
-- **Vários aparelhos, um só lugar**: uma aba por ar-condicionado. Aparelhos
-  adicionados no app do fabricante aparecem sozinhos.
-- **Celsius ou Fahrenheit**: muda o ajuste de unidade do próprio aparelho, o
-  mesmo do app do fabricante.
-- **Login sem senha**: escaneie um QR code com o app do fabricante. A sua senha
-  nunca é pedida nem guardada.
-- **Segue o Omarchy**: o seu tema, e o idioma do Omarchy ou um que você escolher
-  (English, Português, Español).
-- **Leve**: um único programa em Python, só com a biblioteca padrão. Nada para
-  instalar além do que o Omarchy já traz.
+| Aquecendo o quarto | Ajustes | Login sem senha |
+| :---: | :---: | :---: |
+| <img src="images/heat-pt-BR.png" width="260" alt="O aparelho do quarto aquecendo um ambiente de 19° para 22° na ventilação silenciosa"> | <img src="images/settings-pt-BR.png" width="260" alt="A seção de ajustes com a unidade e o idioma"> | <img src="images/signin-pt-BR.png" width="260" alt="O QR code de login aguardando a leitura no TCL Home"> |
+| _Uma aba por aparelho, cada um com seu modo e ventilação_ | _°C ou °F, e o idioma do card_ | _Escaneie uma vez no app do fabricante_ |
 
-## Aparelhos compatíveis
+## Primeiros passos
 
-| Marca | App | Conexão | Login | Situação |
-|---|---|---|---|---|
-| TCL | TCL Home | Nuvem da TCL | QR code | Compatível |
-
-Testado com ar-condicionados split da TCL vendidos no Brasil. Aparelhos de
-janela e portáteis usam a mesma nuvem e devem funcionar; relatos são bem-vindos.
-Contas registradas na China continental usam outro serviço e ainda não são
-compatíveis.
-
-Os módulos Wi-Fi da TCL não aceitam conexões locais: eles só conversam com a
-nuvem da TCL. Por isso os comandos passam pela internet, como acontece no app
-TCL Home, e levam alguns segundos para chegar ao aparelho.
-
-Outras marcas podem entrar como novos provedores. Veja
-[Como contribuir](#como-contribuir).
-
-## Requisitos
-
-- [Omarchy](https://omarchy.org) com o shell do Omarchy
-- `python3`, `qrencode`, `zbar` e `imagemagick`, todos instalados com o Omarchy
-- Uma conta no app do fabricante com os seus ar-condicionados já pareados
-
-## Instalação
-
-Pelo git:
-
-```bash
+```sh
 omarchy plugin add https://github.com/vitorsavedra/omarchy-climate --enable
 omarchy bar put io.github.vitorsavedra.climate --section right
 ```
 
-Ou manualmente:
+1. Clique no ícone do ar-condicionado na barra e escolha **Entrar com o TCL Home**.
+2. No app TCL Home, toque no ícone de leitura e escaneie o QR code do card.
+3. Aprove o login no celular. Seus aparelhos aparecem em segundos.
 
-```bash
-git clone https://github.com/vitorsavedra/omarchy-climate \
-  ~/.config/omarchy/plugins/io.github.vitorsavedra.climate
-omarchy plugin enable io.github.vitorsavedra.climate
-omarchy bar put io.github.vitorsavedra.climate --section right
-```
+A sessão se renova sozinha. Aparelhos que você parear depois no app do
+fabricante aparecem no card sozinhos.
 
-## Primeiros passos
-
-1. Clique no ícone do ar-condicionado na barra.
-2. Escolha **Entrar com o TCL Home**. Um QR code aparece no card.
-3. No celular, abra o **TCL Home**, toque no ícone de leitura e escaneie o
-   código. Use o leitor do app, não a câmera do celular.
-4. Aprove o login no app. Em poucos segundos o card passa a mostrar os seus
-   aparelhos.
-
-A sessão se renova sozinha. O QR code só volta a aparecer se você sair ou se a
-TCL encerrar a sessão.
-
-## Usando o widget
+## Como usar
 
 | Ação | Resultado |
-|---|---|
+| --- | --- |
 | Clique | Abre ou fecha o card |
 | Rolar sobre o ícone | Sobe ou desce a temperatura desejada de um aparelho ligado |
 | Clique do meio | Atualiza na hora |
 | Passar o mouse | Aparelho, modo, temperatura desejada e do ambiente |
 
-Mudanças feitas em sequência rápida, como vários cliques em **+**, são enviadas
-como um único comando. O card mostra a mudança na hora e a confirma com a nuvem
-alguns segundos depois.
+Mudanças rápidas, como vários cliques em **+**, saem como um único comando. O
+card mostra cada mudança na hora e a confirma com a nuvem alguns segundos
+depois.
 
-Para parear um ar-condicionado novo, adicione-o no app do fabricante. Ele
-aparece sozinho no card.
+## Recursos
+
+- **A barra num relance.** Temperatura do ambiente e um ícone com o modo do
+  aparelho ligado: frio, quente, desumidificar, ventilar ou auto.
+- **Todos os controles num card.** Ligar, temperatura desejada, modo,
+  ventilação do silencioso ao turbo, direção do ar vertical e horizontal, ECO,
+  sono, display, bipe, ionizador, antimofo, brisa suave, aquecer a 8 °C e
+  autolimpeza.
+- **Só o que o seu aparelho tem.** Cada controle aparece quando o aparelho o
+  informa, então o card se ajusta a qualquer modelo.
+- **Todos os seus aparelhos.** Uma aba por ar-condicionado, em qualquer cômodo
+  e conta.
+- **Celsius ou Fahrenheit.** Muda o ajuste de unidade do próprio aparelho, o
+  mesmo do app do fabricante.
+- **Login sem senha.** Um QR code aprovado no app do fabricante. A sua senha
+  nunca é pedida nem guardada.
+- **Em casa no Omarchy.** Seu tema, o idioma do Omarchy ou English, Português
+  ou Español, e os controles e animações do próprio shell.
+- **Nada para instalar.** Um motor em Python só com a biblioteca padrão, mais
+  `qrencode`, `zbar` e `imagemagick`, que já vêm com o Omarchy.
+
+## Marcas compatíveis
+
+| Marca | App | Conexão | Login |
+| --- | --- | --- | --- |
+| TCL | TCL Home | Nuvem da TCL | QR code |
+
+Os módulos Wi-Fi da TCL só conversam com a nuvem da TCL, então os comandos
+passam pela internet, como acontece no app TCL Home. Contas da China
+continental usam um serviço separado, ao qual o Climate não se conecta.
 
 ## Ajustes
 
-Abra o card e clique no ícone de engrenagem:
+A engrenagem do card guarda a **unidade** (°C ou °F) e o **idioma** (Automático
+segue o Omarchy). O card se atualiza a cada 60 segundos enquanto está na barra;
+para mudar isso:
 
-- **Unidade**: °C ou °F. Muda o ajuste de unidade do próprio aparelho.
-- **Idioma**: Automático (segue o Omarchy), Português, English ou Español.
-
-A escolha de idioma fica salva em `~/.local/state/omarchy-climate/settings.json`.
-
-### Intervalo de atualização
-
-O widget pergunta à nuvem o estado dos aparelhos a cada 60 segundos enquanto
-está na barra, e mais uma vez alguns segundos depois de cada mudança. Para mudar
-o intervalo (no mínimo 15 segundos):
-
-```bash
+```sh
 omarchy bar set io.github.vitorsavedra.climate pollSeconds 120
 ```
 
 ## Linha de comando
 
-O widget é movido pelo `backend/cli.py`, que também pode ser usado sozinho.
-Todos os comandos respondem em JSON, menos o `login` interativo.
+O card é movido pelo `backend/cli.py`, que também funciona sozinho e responde
+em JSON:
 
-```bash
+```sh
 cli=~/.config/omarchy/plugins/io.github.vitorsavedra.climate/backend/cli.py
-
-python3 "$cli" login --country BR        # entra com um QR code no terminal
-python3 "$cli" accounts                  # contas conectadas
-python3 "$cli" state                     # todos os ar-condicionados e o estado deles
+python3 "$cli" login                      # entra com um QR code (país pelo fuso horário, ou --country XX)
+python3 "$cli" state                      # todos os aparelhos e o estado deles
 python3 "$cli" set <device-id> power=on mode=cool target=23 fan=auto
-python3 "$cli" logout                    # sai e apaga os tokens
+python3 "$cli" logout                     # sai e apaga os tokens
 ```
 
 | Ajuste | Valores |
-|---|---|
+| --- | --- |
 | `power` | `on`, `off` |
 | `mode` | `auto`, `cool`, `dry`, `fan`, `heat` |
-| `target` | uma temperatura em °C, dentro da faixa do aparelho |
+| `target` | °C, dentro da faixa do aparelho |
 | `fan` | `auto`, `quiet`, `low`, `mid_low`, `medium`, `mid_high`, `high`, `turbo` |
 | `swing_v` | `swing`, `swing_up`, `swing_down`, `top`, `upper`, `middle`, `lower`, `bottom` |
 | `swing_h` | `swing`, `swing_left`, `swing_middle`, `swing_right`, `left`, `center_left`, `center`, `center_right`, `right` |
 | `unit` | `C`, `F` |
 | `eco`, `sleep`, `display`, `beep`, `health`, `antimold`, `soft_wind`, `heat8`, `self_clean` | `on`, `off` |
 
-O `state` lista em `controls` os ajustes que cada aparelho aceita.
+## Privacidade
 
-## Privacidade e segurança
+- Os tokens ficam em `~/.local/state/omarchy-climate/accounts.json`, que só você
+  consegue ler.
+- Só os servidores do próprio fabricante são contatados. Qualquer outro
+  endereço, e qualquer redirecionamento, é recusado.
+- Nada remoto é exibido: o QR code de login é redesenhado localmente e os nomes
+  dos aparelhos aparecem como texto simples.
+- O card chama o motor com argumentos fixos e nunca monta um comando de shell
+  com dados.
+- O tráfego em segundo plano é uma lista de aparelhos por conta e uma consulta
+  de estado por aparelho online, a cada 60 segundos por padrão.
 
-- **Sem senha.** O login é um QR code aprovado no app do fabricante.
-- **Os tokens ficam no seu computador**, em
-  `~/.local/state/omarchy-climate/accounts.json`, que só o seu usuário consegue
-  ler (permissão `0600`).
-- **Só os servidores do fabricante são contatados.** Na TCL, são
-  `*.account.tcl.com` e `*-iot-api-prod.tcljd.com`, escolhidos pelo país da sua
-  conta. Qualquer outro endereço, e qualquer redirecionamento, é recusado.
-- **Nenhum conteúdo remoto é exibido.** O QR code de login é lido e redesenhado
-  localmente. Os nomes dos aparelhos aparecem como texto simples.
-- **Nenhum comando de shell é montado com dados.** O widget chama o motor com
-  uma lista fixa de argumentos.
-- **O tráfego em segundo plano é limitado** a uma lista de aparelhos por conta e
-  uma consulta de estado por aparelho online a cada intervalo de atualização.
+## Estrutura do projeto
 
-Plugins rodam dentro do shell do Omarchy sem isolamento. Leia o código antes de
-instalar qualquer plugin, incluindo este.
-
-## Como funciona
-
+```text
+manifest.json          Manifesto do plugin para o shell do Omarchy
+BarWidget.qml          O ícone da barra e o card em volta dele
+ClimateCard.qml        Os controles do card
+ClimateService.qml     Roda o motor, guarda o estado, junta mudanças, consulta
+ClimateStrings.qml     Traduções com escolha de idioma
+Units.js               Conversões entre Celsius e Fahrenheit
+i18n/                  Textos em en, pt-BR e es
+backend/
+  cli.py               A linha de comando do motor
+  climate/
+    providers/         Um módulo por marca (tcl_cloud.py, tcl_ac.py)
+    http.py            Cliente HTTPS com lista de hosts permitidos e limites de tamanho
+    qr.py              Lê o QR code de login e o redesenha
+    store.py           Armazenamento privado dos tokens
+tools/                 Instalação local e capturas do README
+docs/                  Traduções deste README e suas imagens
 ```
-Widget da barra (QML)  ──>  backend/cli.py  ──>  provedor  ──>  nuvem do fabricante  ──>  ar-condicionado
- BarWidget.qml               JSON pelo stdout    tcl_cloud.py    (HTTPS)
- ClimateCard.qml                                  tcl_ac.py
- ClimateService.qml
+
+## Desenvolvimento
+
+```sh
+tools/dev-install.sh       # copia o plugin para ~/.config/omarchy/plugins
+omarchy restart shell      # carrega o código novo
+tools/screenshots.sh       # redesenha docs/images e preview.png no seu tema
 ```
 
-- O `ClimateService.qml` roda o motor, guarda o estado, junta mudanças rápidas
-  num só comando e faz as consultas periódicas.
-- O `backend/cli.py` fala um vocabulário comum a todas as marcas: `power`,
-  `mode`, `target`, `fan`, `swing_v` e assim por diante.
-- Cada provedor traduz esse vocabulário de e para a API da sua marca. Um
-  controle que o modelo não tem fica de fora, nunca é adivinhado.
-
-## Solução de problemas
-
-**O ícone não mostra temperatura.** O aparelho pode estar offline no app do
-fabricante, ou a sessão pode ter terminado. Abra o card: ele diz qual dos dois.
-
-**O QR code é recusado ou expira.** Gere outro pelo card. Escaneie com o leitor
-de dentro do TCL Home, não com a câmera do celular, e confira se o app está na
-conta dona dos aparelhos.
-
-**Uma mudança demora a aparecer.** A nuvem leva alguns segundos para confirmar
-uma mudança, às vezes até um minuto. O card já mostra o que você ajustou.
-
-**Qualquer outra coisa.** Rode o motor você mesmo para ver o erro completo:
-
-```bash
-python3 ~/.config/omarchy/plugins/io.github.vitorsavedra.climate/backend/cli.py state
-```
+Uma marca nova é um módulo em `backend/climate/providers/` que faz o login,
+lista os aparelhos e traduz os ajustes comuns, registrado em
+`providers/__init__.py`. Um idioma novo é um arquivo em `i18n/` com o código de
+idioma do Omarchy. Os commits seguem os
+[Conventional Commits](https://www.conventionalcommits.org).
 
 ## Remoção
 
-```bash
+```sh
 python3 ~/.config/omarchy/plugins/io.github.vitorsavedra.climate/backend/cli.py logout
 omarchy plugin remove io.github.vitorsavedra.climate
 rm -rf ~/.local/state/omarchy-climate
 ```
 
-A última linha apaga os tokens e ajustes salvos. Remover o plugin nunca muda
-nada nos seus ar-condicionados nem na sua conta do fabricante.
-
-## Como contribuir
-
-Issues e pull requests são bem-vindos, principalmente para novas marcas e
-modelos.
-
-- **Uma marca nova** é um novo módulo em `backend/climate/providers/` que faz o
-  login, lista os aparelhos e traduz os ajustes comuns para a API dela.
-  Registre-o em `providers/__init__.py`.
-- **Um idioma novo** é mais um arquivo em `i18n/`, com o código de idioma do
-  Omarchy. O que não estiver traduzido aparece em inglês.
-- **Os commits** seguem os [Conventional Commits](https://www.conventionalcommits.org),
-  em inglês.
-
-Para testar uma mudança na sua própria barra:
-
-```bash
-tools/dev-install.sh
-omarchy restart shell
-```
+Remover o plugin não muda nada nos seus aparelhos nem na sua conta do
+fabricante.
 
 ## Créditos
 
-Os endpoints da TCL seguem o cliente aberto da própria TCL,
-[tcl-eaglelab/tcl-smart-home-homeassistant](https://github.com/tcl-eaglelab/tcl-smart-home-homeassistant)
-(MIT). O significado das propriedades dos ar-condicionados foi conferido com o
-[nemesa/ha-tcl-home-unofficial-integration](https://github.com/nemesa/ha-tcl-home-unofficial-integration)
-(MIT).
+Feito por Vitor Savedra.
 
-Este projeto não tem vínculo com a TCL, nem é endossado ou patrocinado por ela.
-TCL e TCL Home são marcas registradas dos respectivos donos.
+Os endpoints da TCL seguem o cliente aberto da própria TCL,
+[tcl-eaglelab/tcl-smart-home-homeassistant](https://github.com/tcl-eaglelab/tcl-smart-home-homeassistant),
+e as propriedades dos aparelhos foram conferidas com o
+[nemesa/ha-tcl-home-unofficial-integration](https://github.com/nemesa/ha-tcl-home-unofficial-integration),
+ambos MIT.
+
+O Climate é um projeto independente, sem vínculo com nenhum fabricante de
+ar-condicionado, nem endossado ou patrocinado por eles. Nomes de marcas e
+produtos são marcas registradas dos respectivos donos.
 
 ## Licença
 
-[MIT](../LICENSE) © 2026 Vitor Savedra
+[MIT](../LICENSE)

@@ -23,6 +23,8 @@ QtObject {
   ]
 
   property string choice: "auto"
+  // Off for screenshots, which set `choice` themselves.
+  property bool persist: true
   readonly property string language: choice !== "auto" && choice !== "" ? choice : Commons.I18n.language
   readonly property string baseLanguage: language.split("-")[0]
   readonly property string directoryPath: String(directory).replace(/^file:\/\//, "").replace(/\/+$/, "")
@@ -49,7 +51,7 @@ QtObject {
     var known = languages.some(function(l) { return l.code === code })
     if (!known) return
     choice = code
-    settingsFile.setText(JSON.stringify({ language: code }, null, 2) + "\n")
+    if (persist) settingsFile.setText(JSON.stringify({ language: code }, null, 2) + "\n")
   }
 
   function parseCatalog(raw) {
@@ -80,7 +82,7 @@ QtObject {
   }
 
   property FileView settingsFile: FileView {
-    path: root.settingsDir() + "/settings.json"
+    path: root.persist ? root.settingsDir() + "/settings.json" : ""
     watchChanges: true
     printErrors: false
     atomicWrites: true
