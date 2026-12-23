@@ -22,6 +22,30 @@ LOGIN_TIMEOUT = 300
 LOGIN_POLL = 3
 
 
+def default_country() -> str:
+    """The account's likely country: the system timezone's (America/Sao_Paulo
+    -> BR), else the locale's (es_MX.UTF-8 -> MX), else US."""
+    import os
+    import re
+
+    from climate.providers.tcl_cloud import local_timezone
+
+    zone = local_timezone()
+    try:
+        with open("/usr/share/zoneinfo/zone.tab", encoding="utf-8") as table:
+            for line in table:
+                fields = line.split("\t")
+                if len(fields) >= 3 and not line.startswith("#") and fields[2].strip() == zone:
+                    return fields[0].strip().upper()
+    except OSError:
+        pass
+    for var in ("LC_ALL", "LC_MESSAGES", "LANG"):
+        match = re.match(r"^[a-z]{2,3}_([A-Z]{2})\b", os.environ.get(var, ""))
+        if match:
+            return match.group(1)
+    return "US"
+
+
 def emit(value) -> None:
     json.dump(value, sys.stdout, ensure_ascii=False, indent=2)
     sys.stdout.write("\n")
@@ -184,7 +208,7 @@ def parser() -> argparse.ArgumentParser:
 
     login = sub.add_parser("login", help="sign in by scanning a QR code with the brand's app")
     login.add_argument("--provider", default=providers.DEFAULT, choices=sorted(providers.PROVIDERS))
-    login.add_argument("--country", default="BR", help="the account's country, e.g. BR (default)")
+    login.add_argument("--country", default=None, help="the account's country, e.g. BR (default: from the system locale)")
     login.set_defaults(func=cmd_login)
 
     for name, func, help_text in (
@@ -193,7 +217,7 @@ def parser() -> argparse.ArgumentParser:
     ):
         cmd = sub.add_parser(name, help=help_text)
         cmd.add_argument("--provider", default=providers.DEFAULT, choices=sorted(providers.PROVIDERS))
-        cmd.add_argument("--country", default="BR")
+        cmd.add_argument("--country", default=None)
         if name == "login-check":
             cmd.add_argument("--code", required=True)
         cmd.set_defaults(func=func)
@@ -225,6 +249,8 @@ def parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = parser().parse_args(argv)
+    if getattr(args, "country", "") is None:
+        args.country = default_country()
     try:
         args.func(args)
     except ClimateError as err:

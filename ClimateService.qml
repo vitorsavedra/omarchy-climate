@@ -30,7 +30,9 @@ Item {
   // Sign-in
   property string loginPhase: "" // "", starting, waiting, expired
   property string loginCode: ""
-  property string loginCountry: "BR"
+  // Empty lets the engine take the country from the system locale.
+  property string loginCountry: ""
+  function countryArgs() { return loginCountry !== "" ? ["--country", loginCountry] : [] }
   property string loginQr: ""
   property string loginApp: "TCL Home"
   property int loginQrVersion: 0
@@ -191,7 +193,7 @@ Item {
     if (loginProc.running) return
     loginPhase = "starting"
     loginCode = ""
-    loginProc.command = engine.concat(["login-start", "--country", loginCountry])
+    loginProc.command = engine.concat(["login-start"]).concat(countryArgs())
     loginProc.running = true
   }
 
@@ -214,6 +216,7 @@ Item {
         return
       }
       root.loginCode = data.code
+      if (typeof data.country === "string" && /^[A-Z]{2}$/.test(data.country)) root.loginCountry = data.country
       root.loginQr = String(data.qr || "")
       root.loginApp = String(data.app || "TCL Home").slice(0, 40)
       root.loginQrVersion++
@@ -230,7 +233,7 @@ Item {
     repeat: true
     onTriggered: {
       if (root.loginPhase !== "waiting" || checkProc.running) return
-      checkProc.command = root.engine.concat(["login-check", "--country", root.loginCountry, "--code", root.loginCode])
+      checkProc.command = root.engine.concat(["login-check", "--code", root.loginCode]).concat(root.countryArgs())
       checkProc.running = true
     }
   }
