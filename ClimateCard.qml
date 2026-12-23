@@ -20,6 +20,8 @@ Column {
   readonly property var controls: dstate ? dstate.controls : ({})
   readonly property bool on: dstate !== null && dstate.power === true
 
+  property bool showSettings: false
+
   function t(key) { return strings.t(key) }
 
   function degrees(value) {
@@ -312,6 +314,7 @@ Column {
           required property string modelData
           width: (features.width - features.columnSpacing) / 2
           label: root.t("switch." + modelData)
+          titleSize: Style.font.bodySmall
           checked: root.dstate ? root.dstate[modelData] === true : false
           foreground: root.fg
           onClicked: root.set(modelData, checked ? "off" : "on")
@@ -367,6 +370,12 @@ Column {
       anchors.right: parent.right
       spacing: Style.space(4)
       PanelActionButton {
+        iconText: "\u{F05CA}"
+        tooltipText: root.t("language")
+        foreground: root.fg
+        onClicked: root.showSettings = !root.showSettings
+      }
+      PanelActionButton {
         iconText: "\u{F0450}"
         tooltipText: root.t("refresh")
         foreground: root.fg
@@ -378,6 +387,21 @@ Column {
         foreground: root.fg
         onClicked: root.service.signOut()
       }
+    }
+  }
+
+  Column {
+    visible: root.showSettings || !root.service.signedIn
+    width: root.width
+    spacing: Style.space(6)
+    PanelSeparator { width: root.width; foreground: root.fg }
+    PanelSectionHeader { text: root.t("language"); foreground: root.fg }
+    ButtonGroup {
+      options: root.strings.languages.map(function(l) {
+        return { value: l.code, label: l.code === "auto" ? root.t("language.auto") : l.name }
+      })
+      value: root.strings.choice
+      onChanged: function(value) { root.strings.setChoice(value) }
     }
   }
 

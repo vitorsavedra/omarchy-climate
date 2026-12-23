@@ -9,15 +9,15 @@ BarWidget {
   implicitWidth: button.implicitWidth
   implicitHeight: button.implicitHeight
 
-  // The bar's summon/hide/toggle routing looks for open/close/opened here, so
-  // `omarchy-shell shell toggle io.github.vitorsavedra.climate` (or a key
-  // bound to it) opens the card.
+  // The shape the bar's summon/hide/toggle routing looks for. The card closes
+  // on its own when opened without a click (its outside-click grab finds no
+  // pointer), so a hotkey needs a keyboard panel; that is still to come.
   property bool popupOpen: false
   readonly property bool opened: popupOpen
   function open() { popupOpen = true }
   function close() { popupOpen = false }
 
-  Commons.Translations { id: tr; directory: Qt.resolvedUrl("i18n") }
+  ClimateStrings { id: tr; directory: Qt.resolvedUrl("i18n") }
 
   ClimateService {
     id: climate

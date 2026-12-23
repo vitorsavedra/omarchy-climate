@@ -5,7 +5,6 @@
   "tooltip.on": "%1: %2 em %3 · ambiente %4",
   "tooltip.offline": "%1: offline",
   "tooltip.none": "Climate: nenhum ar-condicionado encontrado",
-
   "signin.title": "Conecte seus ar-condicionados",
   "signin.body": "Entre com a sua conta do %1. Não precisa de senha: você aprova o login no app.",
   "signin.button": "Entrar com o %1",
@@ -15,7 +14,6 @@
   "signin.again": "Novo código",
   "signin.cancel": "Cancelar",
   "signin.starting": "Gerando o código…",
-
   "room": "Ambiente",
   "target": "Ajustado para",
   "power": "Ligar",
@@ -30,18 +28,15 @@
   "error.auth": "A sessão terminou. Entre de novo.",
   "error.rate_limited": "Muitas requisições. Tentando de novo em um minuto.",
   "error.generic": "Algo deu errado: %1",
-
   "section.mode": "Modo",
   "section.fan": "Ventilação",
   "section.airflow": "Direção do ar",
   "section.features": "Funções",
-
   "mode.auto": "Auto",
   "mode.cool": "Frio",
   "mode.dry": "Desumidificar",
   "mode.fan": "Ventilar",
   "mode.heat": "Quente",
-
   "fan.auto": "Auto",
   "fan.quiet": "Silencioso",
   "fan.low": "Baixa",
@@ -50,7 +45,6 @@
   "fan.mid_high": "Média-alta",
   "fan.high": "Alta",
   "fan.turbo": "Turbo",
-
   "swing_v": "Para cima e para baixo",
   "swing_h": "Para os lados",
   "swing_v.swing": "Oscilar",
@@ -70,7 +64,6 @@
   "swing_h.center": "Centro",
   "swing_h.center_right": "Centro-direita",
   "swing_h.right": "Direita",
-
   "switch.eco": "ECO",
   "switch.sleep": "Sono",
   "switch.display": "Display",
@@ -79,8 +72,9 @@
   "switch.antimold": "Antimofo",
   "switch.soft_wind": "Brisa suave",
   "switch.heat8": "Aquecer 8 °C",
-
   "selfclean": "Autolimpeza",
   "selfclean.hint": "Desliga o aparelho e limpa a serpentina (cerca de 30 min)",
-  "selfclean.running": "Limpando…"
+  "selfclean.running": "Limpando…",
+  "language": "Idioma",
+  "language.auto": "Automático"
 }

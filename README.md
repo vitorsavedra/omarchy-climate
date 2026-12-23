@@ -15,8 +15,9 @@ first one), with an icon for its mode. Click it for the card:
 - one tab per air conditioner when you have several
 
 Scroll over the icon to change the target temperature of a unit that is on;
-middle-click to refresh. `omarchy-shell shell toggle io.github.vitorsavedra.climate`
-opens and closes the card, for binding to a key.
+middle-click to refresh.
+The card's language follows Omarchy's, or pick Português, English or Español
+under the globe icon in the card.
 
 The plugin asks TCL's cloud for the state of your units every 60 seconds while
 it is on the bar (set `"pollSeconds"` on the widget in `shell.json` to change

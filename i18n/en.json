@@ -5,7 +5,6 @@
   "tooltip.on": "%1: %2 at %3 · room %4",
   "tooltip.offline": "%1: offline",
   "tooltip.none": "Climate: no air conditioners found",
-
   "signin.title": "Connect your air conditioners",
   "signin.body": "Sign in with your %1 account. No password needed: you approve the sign-in in the app.",
   "signin.button": "Sign in with %1",
@@ -15,7 +14,6 @@
   "signin.again": "New code",
   "signin.cancel": "Cancel",
   "signin.starting": "Getting a code…",
-
   "room": "Room",
   "target": "Set to",
   "power": "Power",
@@ -30,18 +28,15 @@
   "error.auth": "The session ended. Sign in again.",
   "error.rate_limited": "Too many requests. Retrying in a minute.",
   "error.generic": "Something went wrong: %1",
-
   "section.mode": "Mode",
   "section.fan": "Fan",
   "section.airflow": "Airflow",
   "section.features": "Features",
-
   "mode.auto": "Auto",
   "mode.cool": "Cool",
   "mode.dry": "Dry",
   "mode.fan": "Fan",
   "mode.heat": "Heat",
-
   "fan.auto": "Auto",
   "fan.quiet": "Quiet",
   "fan.low": "Low",
@@ -50,7 +45,6 @@
   "fan.mid_high": "Medium-high",
   "fan.high": "High",
   "fan.turbo": "Turbo",
-
   "swing_v": "Up and down",
   "swing_h": "Left and right",
   "swing_v.swing": "Swing",
@@ -70,7 +64,6 @@
   "swing_h.center": "Center",
   "swing_h.center_right": "Center-right",
   "swing_h.right": "Right",
-
   "switch.eco": "ECO",
   "switch.sleep": "Sleep",
   "switch.display": "Display",
@@ -79,8 +72,9 @@
   "switch.antimold": "Anti-mildew",
   "switch.soft_wind": "Soft breeze",
   "switch.heat8": "8 °C heat",
-
   "selfclean": "Self-clean",
   "selfclean.hint": "Turns the unit off and cleans the coil (about 30 min)",
-  "selfclean.running": "Self-cleaning…"
+  "selfclean.running": "Self-cleaning…",
+  "language": "Language",
+  "language.auto": "Automatic"
 }
