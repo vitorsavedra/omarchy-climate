@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "io.github.vitorsavedra.climate",
   "name": "Climate",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "author": "Vitor Savedra",
   "license": "MIT",
   "description": "Control your air conditioners from the Omarchy bar",
