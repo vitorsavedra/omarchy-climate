@@ -2,6 +2,7 @@ import QtQuick
 import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
+import "Units.js" as Units
 
 // The card under the bar icon: sign-in when there is no account, otherwise
 // the chosen air conditioner's controls. Only controls the device reports are
@@ -24,8 +25,11 @@ Column {
 
   function t(key) { return strings.t(key) }
 
-  function degrees(value) {
-    if (value === null || value === undefined || isNaN(Number(value))) return "–"
+  readonly property string unit: dstate && dstate.unit === "F" ? "F" : "C"
+
+  function degrees(celsius) {
+    var value = Units.toDisplay(celsius, unit)
+    if (value === null) return "–"
     var n = Number(value)
     return Commons.I18n.formatNumber(n, n % 1 === 0 ? 0 : 1) + "°"
   }
@@ -238,8 +242,8 @@ Column {
       value: root.dstate ? root.degrees(root.dstate.target) : ""
       canDown: !!root.controls.target && Number(root.dstate.target) > root.controls.target.min
       canUp: !!root.controls.target && Number(root.dstate.target) < root.controls.target.max
-      onDown: root.set("target", Number(root.dstate.target) - root.controls.target.step)
-      onUp: root.set("target", Number(root.dstate.target) + root.controls.target.step)
+      onDown: root.set("target", Units.stepTarget(root.dstate.target, -1, root.controls.target, root.unit))
+      onUp: root.set("target", Units.stepTarget(root.dstate.target, 1, root.controls.target, root.unit))
     }
 
     PanelSeparator { width: root.width; foreground: root.fg }
@@ -319,6 +323,25 @@ Column {
           foreground: root.fg
           onClicked: root.set(modelData, checked ? "off" : "on")
         }
+      }
+    }
+
+    Item {
+      visible: !!root.controls.unit
+      width: root.width
+      height: unitGroup.implicitHeight
+      Label {
+        anchors.left: parent.left
+        anchors.verticalCenter: parent.verticalCenter
+        text: root.t("unit")
+        opacity: 0.75
+      }
+      ButtonGroup {
+        id: unitGroup
+        anchors.right: parent.right
+        options: [{ value: "C", label: "°C" }, { value: "F", label: "°F" }]
+        value: root.unit
+        onChanged: function(value) { if (value !== root.unit) root.set("unit", value) }
       }
     }
 

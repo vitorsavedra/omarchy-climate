@@ -2,6 +2,7 @@ import QtQuick
 import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
+import "Units.js" as Units
 
 BarWidget {
   id: root
@@ -38,8 +39,9 @@ BarWidget {
     }
   }
 
-  function degrees(value) {
-    if (value === null || value === undefined || isNaN(Number(value))) return "–"
+  function degrees(celsius) {
+    var value = Units.toDisplay(celsius, dstate ? dstate.unit : "C")
+    if (value === null) return "–"
     var n = Number(value)
     return Commons.I18n.formatNumber(n, n % 1 === 0 ? 0 : 1) + "°"
   }
@@ -67,8 +69,7 @@ BarWidget {
     }
     onWheelMoved: function(delta) {
       if (!root.dstate || !root.dstate.power || !root.dstate.controls.target) return
-      var spec = root.dstate.controls.target
-      var next = Math.min(spec.max, Math.max(spec.min, Number(root.dstate.target) + (delta > 0 ? spec.step : -spec.step)))
+      var next = Units.stepTarget(root.dstate.target, delta > 0 ? 1 : -1, root.dstate.controls.target, root.dstate.unit)
       if (next !== Number(root.dstate.target)) climate.set(root.device.id, "target", next)
     }
   }

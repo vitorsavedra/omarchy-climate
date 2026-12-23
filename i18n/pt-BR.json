@@ -76,5 +76,6 @@
   "selfclean.hint": "Desliga o aparelho e limpa a serpentina (cerca de 30 min)",
   "selfclean.running": "Limpando…",
   "language": "Idioma",
-  "language.auto": "Automático"
+  "language.auto": "Automático",
+  "unit": "Unidade"
 }

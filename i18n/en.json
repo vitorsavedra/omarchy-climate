@@ -76,5 +76,6 @@
   "selfclean.hint": "Turns the unit off and cleans the coil (about 30 min)",
   "selfclean.running": "Self-cleaning…",
   "language": "Language",
-  "language.auto": "Automatic"
+  "language.auto": "Automatic",
+  "unit": "Unit"
 }

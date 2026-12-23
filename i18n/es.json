@@ -76,5 +76,6 @@
   "selfclean.hint": "Apaga el equipo y limpia el serpentín (unos 30 min)",
   "selfclean.running": "Limpiando…",
   "language": "Idioma",
-  "language.auto": "Automático"
+  "language.auto": "Automático",
+  "unit": "Unidad"
 }

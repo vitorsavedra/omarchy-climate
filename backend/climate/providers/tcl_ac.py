@@ -88,6 +88,9 @@ def describe(status: dict[str, Any]) -> dict[str, Any]:
     }
     controls = state["controls"]
 
+    if has("temperatureType"):
+        controls["unit"] = ["C", "F"]
+
     if has("workMode"):
         state["mode"] = MODES.get(_int(status["workMode"]), "auto")
         controls["mode"] = list(MODES.values())
@@ -159,6 +162,10 @@ def translate(name: str, value: str, status: dict[str, Any]) -> dict[str, Any]:
 
     if name == "power":
         return {"powerSwitch": _bool(value)}
+
+    if name == "unit":
+        # Only what the unit shows changes: TCL reports and takes Celsius.
+        return {"temperatureType": 1 if _choice("unit", value.upper(), controls["unit"]) == "F" else 0}
 
     if name == "mode":
         mode = _choice("mode", value, controls["mode"])
