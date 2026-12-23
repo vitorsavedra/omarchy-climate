@@ -22,6 +22,7 @@ from typing import Any
 from urllib.parse import quote, urlencode, urljoin, urlsplit
 
 from .. import http
+from . import tcl_ac
 from ..errors import AuthError, ProviderError
 
 NAME = "tcl-cloud"
@@ -290,3 +291,35 @@ class Client:
             f"/v1/control/property/{quote(device_id, safe='')}/openclaw",
             {"msgId": secrets.token_hex(16), "params": [properties], "version": "1.0"},
         )
+
+    # Shared state ------------------------------------------------------------
+
+    def climate_devices(self) -> list[dict[str, Any]]:
+        """The account's air conditioners, each with its shared state."""
+        result = []
+        for device in self.devices():
+            if device["category"] != "AC":
+                continue
+            entry = {
+                "id": device["id"],
+                "name": device["name"],
+                "room": device["room"],
+                "online": device["online"],
+                "state": None,
+            }
+            if device["online"]:
+                entry["state"] = tcl_ac.describe(self.status(device["id"]))
+            result.append(entry)
+        return result
+
+    def apply(self, device_id: str, settings: list[tuple[str, str]]) -> dict[str, Any]:
+        """Apply shared settings; returns the state they lead to."""
+        status = self.status(device_id)
+        props: dict[str, Any] = {}
+        for name, value in settings:
+            change = tcl_ac.translate(name, value, {**status, **props})
+            props.update(change)
+            status = {**status, **change}
+        if props:
+            self.control(device_id, props)
+        return tcl_ac.describe(status)

@@ -105,6 +105,41 @@ def cmd_model(args) -> None:
         persist(client)
 
 
+def cmd_state(args) -> None:
+    """Every signed-in account's air conditioners, in the shared format."""
+    accounts = store.load_accounts()
+    devices, problems = [], []
+    for account in accounts:
+        client = providers.get(account["provider"]).Client(account)
+        try:
+            for device in client.climate_devices():
+                devices.append({**device, "account": account["id"], "provider": account["provider"]})
+        except ClimateError as err:
+            problems.append({"account": account["id"], "code": err.code, "message": str(err)})
+        finally:
+            persist(client)
+    emit({"accounts": len(accounts), "devices": devices, "problems": problems, "time": int(time.time())})
+
+
+def parse_settings(pairs: list[str]) -> list[tuple[str, str]]:
+    settings = []
+    for pair in pairs:
+        name, sep, value = pair.partition("=")
+        if not sep or not name or not value:
+            raise ClimateError(f"Expected name=value, got {pair!r}", code="usage")
+        settings.append((name.strip(), value.strip()))
+    return settings
+
+
+def cmd_set(args) -> None:
+    settings = parse_settings(args.settings)
+    client = client_for(args.account)
+    try:
+        emit({"device": args.device, "state": client.apply(args.device, settings)})
+    finally:
+        persist(client)
+
+
 def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="climate", description="Control air conditioners from Omarchy.")
     p.add_argument("--version", action="version", version=f"climate {__version__}")
@@ -116,12 +151,14 @@ def parser() -> argparse.ArgumentParser:
     login.set_defaults(func=cmd_login)
 
     sub.add_parser("accounts", help="list signed-in accounts").set_defaults(func=cmd_accounts)
+    sub.add_parser("state", help="every air conditioner and its state, for the bar").set_defaults(func=cmd_state)
 
     for name, func, help_text in (
         ("logout", cmd_logout, "sign out and forget the account's tokens"),
         ("devices", cmd_devices, "list the account's devices"),
         ("status", cmd_status, "show a device's current state"),
         ("model", cmd_model, "show what a product supports"),
+        ("set", cmd_set, "change settings, e.g. power=on mode=cool target=23 fan=auto"),
     ):
         cmd = sub.add_parser(name, help=help_text)
         cmd.add_argument("--account", help="account id (default: the first one)")
@@ -130,6 +167,9 @@ def parser() -> argparse.ArgumentParser:
             cmd.add_argument("--raw", action="store_true", help="show the provider's fields as they come")
         if name == "status":
             cmd.add_argument("device", help="device id, from `climate devices`")
+        if name == "set":
+            cmd.add_argument("device", help="device id, from `climate state`")
+            cmd.add_argument("settings", nargs="+", metavar="name=value")
         if name == "model":
             cmd.add_argument("product_key", help="productKey, from `climate devices`")
     return p
